@@ -1,0 +1,9 @@
+{
+  "order": 1,
+  "cta_url": "/dashboard/surveys",
+  "type": "success",
+  "enabled": true,
+  "target": "admin",
+  "cta_label": "Explore Surveys",
+  "text": "Introducing Surveys 🎉 — Build forms like Google Forms, collect responses, and simplify data collection."
+}

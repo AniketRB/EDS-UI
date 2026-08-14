@@ -1,0 +1,83 @@
+name: Verify EduSphere Backend
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: edusphere
+          POSTGRES_PASSWORD: edusphere_ci
+          POSTGRES_DB: edusphere_test
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U edusphere -d edusphere_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      NODE_ENV: testing
+      DATABASE_URL: postgresql://edusphere:edusphere_ci@127.0.0.1:55432/edusphere_test?schema=public
+      JWT_ACCESS_TOKEN_SECRET: ci-access-secret-that-is-at-least-thirty-two-bytes
+      JWT_REFRESH_TOKEN_SECRET: ci-refresh-secret-that-is-at-least-thirty-two-bytes
+      SEED_SYSTEM_ADMIN_EMAIL: system.admin@edusphere.local
+      SEED_SYSTEM_ADMIN_PASSWORD: System-Admin-CI7!
+      DROP_RATE_LIMIT_SECRET: ci-drop-secret-that-is-at-least-thirty-two-bytes
+      REDIS_HOST: 127.0.0.1
+      REDIS_PORT: 6379
+      CORS_DEV_ORIGIN_USER: http://127.0.0.1:4173
+      CORS_DEV_ORIGIN_STUDENT: http://127.0.0.1:4174
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate and generate Prisma client
+        run: |
+          npx prisma validate
+          npx prisma generate
+
+      - name: Apply clean-database migrations
+        run: npx prisma migrate deploy
+
+      - name: Seed deterministic SystemAdmin
+        run: npm run seed
+
+      - name: Run unit and contract tests
+        run: npm test
+
+      - name: Run serialized PostgreSQL integration tests
+        run: npm run test:integration
+
+      - name: Check dependency vulnerabilities
+        run: npm audit --audit-level=high

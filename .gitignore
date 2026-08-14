@@ -1,0 +1,36 @@
+# Local secrets and credentials
+.env
+.env.*
+!.env.example
+BALLARPUR-DEMO-CREDENTIALS.md
+
+# Local snapshots and generated runtime data
+.ui-backups/
+*.log
+logs/
+tmp/
+.tmp/
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+
+# Local databases and caches
+*.db
+*.sqlite
+*.sqlite3
+.cache/
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+
+# Local process files
+*.pid
+*.pid.lock

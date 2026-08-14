@@ -1,0 +1,10 @@
+ALTER TYPE "ActivityEventType" ADD VALUE IF NOT EXISTS 'ECHO_SUBMITTED';
+ALTER TYPE "ActivityEventType" ADD VALUE IF NOT EXISTS 'ECHO_CLASS_PROMOTED';
+ALTER TYPE "ActivityEventType" ADD VALUE IF NOT EXISTS 'ECHO_SCHOOL_PROMOTED';
+
+ALTER TABLE "echoes"
+DROP CONSTRAINT IF EXISTS "echoes_conduct_bonus_fixed_check";
+
+ALTER TABLE "echoes"
+ADD CONSTRAINT "echoes_conduct_bonus_range_check"
+CHECK ("conductBonus" BETWEEN 0 AND 300);

@@ -1,0 +1,313 @@
+// Campus Event Rewards System Database Schema
+// Use this with dbdiagram.io to visualize the database structure
+
+Table system_config {
+  config_id integer [primary key, increment]
+  config_key varchar [unique, not null, note: 'e.g., points_per_rupee, daily_login_points']
+  config_value varchar [not null]
+  description text
+  last_updated_by integer [not null]
+  updated_at timestamp [not null]
+  
+  Note: 'System-wide configuration managed by superadmin'
+}
+
+Table points_wallet {
+  wallet_id integer [primary key, increment]
+  student_id integer [unique, not null]
+  current_balance integer [default: 0, note: 'Current available points']
+  lifetime_earned integer [default: 0, note: 'Total points ever earned']
+  lifetime_spent integer [default: 0, note: 'Total points ever spent']
+  created_at timestamp [default: `now()`]
+  updated_at timestamp
+  
+  indexes {
+    student_id
+  }
+  
+  Note: 'Each student has one wallet to track their points'
+}
+
+Table campus_events {
+  event_id integer [primary key, increment]
+  event_name varchar [not null]
+  event_code varchar [unique, not null, note: 'Short code like TECH2024']
+  description text
+  event_type varchar [note: 'technical, cultural, sports, academic']
+  start_date timestamp [not null]
+  end_date timestamp [not null]
+  totalPoints integer [not null]
+  venue varchar
+  max_participants integer
+  is_active boolean [default: true]
+  created_by integer [not null]
+  created_at timestamp [default: `now()`]
+  
+  indexes {
+    event_code
+    is_active
+    (start_date, end_date)
+  }
+  
+  Note: 'Main events table for all campus activities'
+}
+
+Table event_roles {
+  role_id integer [primary key, increment]
+  event_id integer [not null]
+  role_name varchar [not null, note: 'coordinator, volunteer, participant']
+  role_description text
+  base_points integer [not null, note: 'Points awarded just for joining']
+  max_members integer [note: 'Optional limit for this role']
+  
+  indexes {
+    (event_id, role_name) [unique]
+  }
+  
+  Note: 'Different roles available for each event'
+}
+
+Table event_members {
+  member_id integer [primary key, increment]
+  event_id integer [not null]
+  student_id integer [not null]
+  role_id integer [not null]
+  joined_at timestamp [default: `now()`]
+  points_earned integer [default: 0, note: 'Total points from this event']
+  is_active boolean [default: true]
+  
+  indexes {
+    (event_id, student_id) [unique]
+    student_id
+    role_id
+  }
+  
+  Note: 'Students registered for events with their roles'
+}
+
+Table event_milestones {
+  milestone_id integer [primary key, increment]
+  event_id integer [not null]
+  milestone_name varchar [not null]
+  description text
+  points_value integer [not null]
+  deadline timestamp
+  order_index integer [default: 0, note: 'For sequential ordering']
+  required_role integer [note: 'Optional: specific role requirement']
+  max_completions integer [note: 'Optional: limit completions']
+  
+  indexes {
+    event_id
+    required_role
+  }
+  
+  Note: 'Tasks and milestones to be completed for events'
+}
+
+Table milestone_completions {
+  completion_id integer [primary key, increment]
+  milestone_id integer [not null]
+  member_id integer [not null]
+  status varchar [default: 'PENDING', note: 'PENDING, APPROVED, REJECTED']
+  proof_text text [note: 'Description of work done']
+  proof_image varchar [note: 'URL to uploaded image']
+  submitted_at timestamp [default: `now()`]
+  verified_by integer
+  verified_at timestamp
+  verifier_notes text
+  points_awarded integer [default: 0]
+  
+  indexes {
+    (milestone_id, member_id) [unique]
+    status
+    verified_by
+  }
+  
+  Note: 'Tracks milestone completion and verification'
+}
+
+Table points_transactions {
+  transaction_id integer [primary key, increment]
+  wallet_id integer [not null]
+  amount integer [not null]
+  transaction_type varchar [not null, note: 'CREDIT or DEBIT']
+  reference_type varchar [not null, note: 'event_join, milestone, daily_login, quiz, redemption']
+  reference_id integer
+  description varchar [not null]
+  created_at timestamp [default: `now()`]
+  
+  indexes {
+    wallet_id
+    transaction_type
+    created_at
+  }
+  
+  Note: 'Complete audit trail of all point movements'
+}
+
+Table reward_items {
+  reward_id integer [primary key, increment]
+  item_name varchar [not null]
+  item_code varchar [unique, not null]
+  category varchar [not null, note: 'canteen, voucher, certificate, merchandise']
+  description text
+  points_required integer [not null]
+  rupee_value decimal [note: 'Actual monetary value']
+  stock_quantity integer [note: 'NULL for unlimited']
+  is_active boolean [default: true]
+  valid_from timestamp
+  valid_until timestamp
+  created_at timestamp [default: `now()`]
+  
+  indexes {
+    category
+    is_active
+    points_required
+  }
+  
+  Note: 'Catalog of redeemable rewards'
+}
+
+Table points_redemptions {
+  redemption_id integer [primary key, increment]
+  wallet_id integer [not null]
+  reward_id integer [not null]
+  points_spent integer [not null]
+  redemption_code varchar [unique, not null, note: 'Unique code for verification']
+  status varchar [default: 'PENDING', note: 'PENDING, APPROVED, CLAIMED, EXPIRED, CANCELLED']
+  requested_at timestamp [default: `now()`]
+  approved_by integer
+  approved_at timestamp
+  claimed_at timestamp
+  
+  indexes {
+    status
+    redemption_code
+    wallet_id
+  }
+  
+  Note: 'Tracks reward redemption requests and fulfillment'
+}
+
+// Additional tables for extended features
+
+Table daily_login_tracking {
+  login_id integer [primary key, increment]
+  student_id integer [not null]
+  login_date date [not null]
+  points_awarded integer [default: 10]
+  streak_count integer [default: 1]
+  
+  indexes {
+    (student_id, login_date) [unique]
+  }
+  
+  Note: 'Tracks daily logins for bonus points'
+}
+
+Table quiz_attempts {
+  attempt_id integer [primary key, increment]
+  student_id integer [not null]
+  quiz_id integer [not null]
+  score integer [not null]
+  max_score integer [not null]
+  points_awarded integer [default: 0]
+  attempted_at timestamp [default: `now()`]
+  
+  indexes {
+    student_id
+    quiz_id
+  }
+  
+  Note: 'Links to existing quiz system for point rewards'
+}
+
+// Foreign Key Relationships
+
+// System Config
+Ref: system_config.last_updated_by > userrolesinfo.user_role_id
+
+// Points Wallet
+Ref: points_wallet.student_id - studentinfo.student_id
+
+// Campus Events
+Ref: campus_events.created_by > userrolesinfo.user_role_id
+
+// Event Roles
+Ref: event_roles.event_id > campus_events.event_id [delete: cascade]
+
+// Event Members
+Ref: event_members.event_id > campus_events.event_id
+Ref: event_members.student_id > studentinfo.student_id
+Ref: event_members.role_id > event_roles.role_id
+
+// Event Milestones
+Ref: event_milestones.event_id > campus_events.event_id [delete: cascade]
+Ref: event_milestones.required_role > event_roles.role_id
+
+// Milestone Completions
+Ref: milestone_completions.milestone_id > event_milestones.milestone_id
+Ref: milestone_completions.member_id > event_members.member_id
+Ref: milestone_completions.verified_by > userrolesinfo.user_role_id
+
+// Points Transactions
+Ref: points_transactions.wallet_id > points_wallet.wallet_id
+
+// Points Redemptions
+Ref: points_redemptions.wallet_id > points_wallet.wallet_id
+Ref: points_redemptions.reward_id > reward_items.reward_id
+Ref: points_redemptions.approved_by > userrolesinfo.user_role_id
+
+// Daily Login
+Ref: daily_login_tracking.student_id > studentinfo.student_id
+
+// Quiz Attempts
+Ref: quiz_attempts.student_id > studentinfo.student_id
+Ref: quiz_attempts.quiz_id > quizroominfo.quiz_id
+
+// Table Groups for better visualization
+TableGroup rewards_core {
+  points_wallet
+  points_transactions
+  system_config
+}
+
+TableGroup events_management {
+  campus_events
+  event_roles
+  event_members
+  event_milestones
+  milestone_completions
+}
+
+TableGroup rewards_catalog {
+  reward_items
+  points_redemptions
+}
+
+TableGroup extended_features {
+  daily_login_tracking
+  quiz_attempts
+}
+
+// Notes about existing tables referenced
+Table studentinfo {
+  student_id integer [primary key]
+  student_full_name varchar
+  // ... other existing fields
+  Note: 'Existing student table'
+}
+
+Table userrolesinfo {
+  user_role_id integer [primary key]
+  user_full_name varchar
+  // ... other existing fields
+  Note: 'Existing users/faculty table'
+}
+
+Table quizroominfo {
+  quiz_id integer [primary key]
+  quiz_title varchar
+  // ... other existing fields
+  Note: 'Existing quiz table'
+}

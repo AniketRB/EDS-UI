@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>BIT-Connect Feature Release Notification</title>
+    <style>
+      /* Reset some default styles */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background-color: #f8fbff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+
+      .panel {
+        width: 100%;
+        max-width: 600px;
+        background-color: #fff;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      h2 {
+        color: #007bff;
+        font-weight: 600;
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #333;
+      }
+
+      input[type='text'],
+      textarea {
+        width: 100%;
+        padding: 10px 12px;
+        margin-bottom: 20px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 16px;
+        transition: border 0.3s;
+      }
+
+      input[type='text']:focus,
+      textarea:focus {
+        border-color: #007bff;
+        outline: none;
+      }
+
+      textarea {
+        resize: vertical;
+      }
+
+      .btn-send {
+        width: 100%;
+        padding: 12px;
+        background-color: #007bff;
+        color: #fff;
+        font-size: 16px;
+        font-weight: 500;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+      }
+
+      .btn-send:hover {
+        background-color: #0056b3;
+      }
+
+      #responseBox {
+        display: none;
+        margin-top: 20px;
+        padding: 12px;
+        border-radius: 8px;
+        font-weight: 500;
+      }
+
+      .alert-info {
+        background-color: #d1ecf1;
+        color: #0c5460;
+      }
+
+      .alert-success {
+        background-color: #d4edda;
+        color: #155724;
+      }
+
+      .alert-danger {
+        background-color: #f8d7da;
+        color: #721c24;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="panel">
+      <!-- <h2>🚀 New Feature Notification</h2> -->
+      <form id="featureForm">
+        <div>
+          <label>Title</label>
+          <input type="text" name="title" placeholder="Enter feature title" required />
+        </div>
+        <div>
+          <label>Description</label>
+          <textarea
+            name="description"
+            rows="5"
+            placeholder="Describe the feature..."
+            required
+          ></textarea>
+        </div>
+        <div>
+          <label>Code</label>
+          <input type="text" name="secretCode" placeholder="Enter secret code" required />
+        </div>
+        <button type="submit" class="btn-send">Send</button>
+      </form>
+
+      <div id="responseBox"></div>
+    </div>
+
+    <script>
+      document.getElementById('featureForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const form = e.target;
+        const data = {
+          title: form.title.value,
+          description: form.description.value,
+          secretCode: form.secretCode.value,
+        };
+
+        const responseBox = document.getElementById('responseBox');
+        responseBox.style.display = 'block';
+        responseBox.className = 'alert-info';
+        responseBox.innerText = '⏳ Sending...';
+
+        const API_URL = window.location.origin.includes('localhost')
+          ? 'http://localhost:3000/api/v1/common/general/feature-release'
+          : 'https://backend.bitedu.co.in/api/v1/common/general/feature-release';
+
+        try {
+          const res = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+          });
+
+          const result = await res.json();
+
+          if (result.success) {
+            responseBox.className = 'alert-success';
+            responseBox.innerText = '✅ ' + result.message;
+          } else {
+            responseBox.className = 'alert-danger';
+            responseBox.innerText = '❌ ' + result.message;
+          }
+        } catch (err) {
+          responseBox.className = 'alert-danger';
+          responseBox.innerText = '❌ Network error: ' + err.message;
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "text": "🏆 Campus Wall is now on the dashboard! Browse every public student portfolio and see growth-meter rankings — campus-wide or by class.",
+  "type": "success",
+  "target": "admin",
+  "order": 2,
+  "cta_label": "Open Campus Wall",
+  "cta_url": "/dashboard/engagement/campus-wall"
+}

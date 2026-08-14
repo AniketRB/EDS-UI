@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "text": "⭐ You can now feature student thoughts! Pick the standout ones and they'll go live on the Campus Wall for everyone to see.",
+  "type": "success",
+  "target": "admin",
+  "order": 1,
+  "cta_label": "Feature a Thought",
+  "cta_url": "/dashboard/engagement/student-thoughts"
+}

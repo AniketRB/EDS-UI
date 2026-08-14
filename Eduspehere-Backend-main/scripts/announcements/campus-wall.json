@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "text": "✨ Campus Wall is live! Discover the thoughts faculty just featured from across the student body.",
+  "type": "success",
+  "target": "student",
+  "order": 1,
+  "cta_label": "Explore the Wall",
+  "cta_url": "/dashboard/engagement/campus-wall"
+}

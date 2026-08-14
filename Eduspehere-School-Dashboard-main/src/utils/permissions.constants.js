@@ -1,0 +1,103 @@
+// Canonical EduSphere permission slugs seeded by the backend registry.
+export const PERMISSIONS = {
+  MANAGE_SCHOOLS: "school:manage",
+  VIEW_TENANT_SCHOOL_PROFILE: "school:profile:read",
+  MANAGE_TENANT_SCHOOL_PROFILE: "school:profile:manage",
+  MANAGE_TENANT_USERS: "school:users:manage",
+  VIEW_TENANT_ACADEMICS: "academics:read",
+  MANAGE_TENANT_ACADEMICS: "academics:manage",
+  VIEW_ASSIGNED_GROWTH: "growth:view-assigned",
+  MANAGE_TENANT_GROWTH: "growth:manage",
+  VIEW_TENANT_RBAC: "roles:read",
+  MANAGE_TENANT_RBAC: "roles:manage",
+  MANAGE_OWN_MEDIA: "media:manage-own",
+  MANAGE_TENANT_RESOURCES: "resources:manage",
+  MANAGE_TENANT_PLANNER: "planner:manage",
+  MODERATE_TENANT_SPARK: "spark:moderate",
+  SUBMIT_TENANT_WALL: "wall:submit",
+  MANAGE_TENANT_WALL: "wall:manage",
+  VERIFY_TENANT_ACHIEVEMENTS: "achievement:verify",
+  SUBMIT_TENANT_ACHIEVEMENTS: "achievement:submit",
+  MODERATE_TENANT_ECHO: "echo:moderate",
+  VIEW_TENANT_CONFIGURATION: "config:read",
+  MANAGE_TENANT_CONFIGURATION: "config:manage",
+  MANAGE_DROP: "drop:manage",
+  VIEW_TENANT_NOTIFICATIONS: "notifications:read",
+  COMPOSE_TENANT_NOTIFICATIONS: "notifications:compose",
+  VIEW_OWN_SENT_TENANT_NOTIFICATIONS: "notifications:sent:read-own",
+  VIEW_SCHOOL_SENT_TENANT_NOTIFICATIONS: "notifications:sent:read-school",
+  MANAGE_TENANT_ANNOUNCEMENTS: "announcements:manage",
+  MANAGE_OWN_WORK_UPDATES: "work-updates:manage-own",
+  READ_SHARED_WORK_UPDATES: "work-updates:read-shared",
+  VIEW_TENANT_AUDIT_SCHOOL: "audit:view-school",
+  VIEW_TENANT_AUDIT_OWN: "audit:view-own",
+  MANAGE_TENANT_VIEWING_AS: "viewing-as:manage",
+  MANAGE_TENANT_QUIZZES: "quiz:manage",
+};
+
+export const ROUTE_PERMISSIONS = {
+  "/dashboard/system-admin/schools": PERMISSIONS.MANAGE_SCHOOLS,
+  "/dashboard/system-admin/schools/:schoolId/overview":
+    PERMISSIONS.MANAGE_SCHOOLS,
+  "/dashboard/system-admin/schools/:schoolId/profile":
+    PERMISSIONS.MANAGE_SCHOOLS,
+  "/dashboard/system-admin/schools/:schoolId/users": PERMISSIONS.MANAGE_SCHOOLS,
+  "/dashboard/system-admin/schools/:schoolId/academic-setup":
+    PERMISSIONS.MANAGE_SCHOOLS,
+  "/dashboard/system-admin/schools/:schoolId/configuration":
+    PERMISSIONS.MANAGE_SCHOOLS,
+  "/dashboard/system-admin/schools/:schoolId/rbac": PERMISSIONS.MANAGE_SCHOOLS,
+  "/dashboard/tenant/profile": [
+    PERMISSIONS.VIEW_TENANT_SCHOOL_PROFILE,
+    PERMISSIONS.MANAGE_TENANT_SCHOOL_PROFILE,
+  ],
+  "/dashboard/tenant/growth": [
+    PERMISSIONS.VIEW_ASSIGNED_GROWTH,
+    PERMISSIONS.VIEW_TENANT_ACADEMICS,
+  ],
+  "/dashboard/tenant/growth/students/:studentId":
+    PERMISSIONS.VIEW_ASSIGNED_GROWTH,
+  "/dashboard/tenant/students/:studentUserId/profile": [
+    PERMISSIONS.VIEW_ASSIGNED_GROWTH,
+    PERMISSIONS.VIEW_TENANT_ACADEMICS,
+  ],
+  "/dashboard/tenant/people": [
+    PERMISSIONS.VIEW_ASSIGNED_GROWTH,
+    PERMISSIONS.VIEW_TENANT_ACADEMICS,
+  ],
+  "/dashboard/tenant/people/faculty/:staffUserId":
+    PERMISSIONS.MANAGE_TENANT_USERS,
+  "/dashboard/tenant/staff-activity": PERMISSIONS.VIEW_TENANT_ACADEMICS,
+  "/dashboard/tenant/anomalies": PERMISSIONS.MANAGE_TENANT_GROWTH,
+  "/dashboard/tenant/anomalies/:anomalyId": PERMISSIONS.MANAGE_TENANT_GROWTH,
+  "/dashboard/tenant/users": PERMISSIONS.MANAGE_TENANT_USERS,
+  "/dashboard/tenant/rbac": PERMISSIONS.VIEW_TENANT_RBAC,
+  "/dashboard/tenant/resources": PERMISSIONS.MANAGE_TENANT_RESOURCES,
+  "/dashboard/tenant/resources/new": PERMISSIONS.MANAGE_TENANT_RESOURCES,
+  "/dashboard/tenant/planner": PERMISSIONS.MANAGE_TENANT_PLANNER,
+  "/dashboard/tenant/spark": PERMISSIONS.MODERATE_TENANT_SPARK,
+  "/dashboard/tenant/wall": [
+    PERMISSIONS.SUBMIT_TENANT_WALL,
+    PERMISSIONS.MANAGE_TENANT_WALL,
+  ],
+  "/dashboard/tenant/achievements": PERMISSIONS.VERIFY_TENANT_ACHIEVEMENTS,
+  "/dashboard/tenant/echo": PERMISSIONS.MODERATE_TENANT_ECHO,
+  "/dashboard/tenant/academic-setup": PERMISSIONS.VIEW_TENANT_ACADEMICS,
+  "/dashboard/tenant/configuration": PERMISSIONS.VIEW_TENANT_CONFIGURATION,
+  "/dashboard/tenant/drop": PERMISSIONS.MANAGE_DROP,
+  "/dashboard/tenant/notifications": PERMISSIONS.VIEW_TENANT_NOTIFICATIONS,
+  "/dashboard/tenant/announcements": PERMISSIONS.MANAGE_TENANT_ANNOUNCEMENTS,
+  "/dashboard/tenant/work-updates": [
+    PERMISSIONS.MANAGE_OWN_WORK_UPDATES,
+    PERMISSIONS.READ_SHARED_WORK_UPDATES,
+  ],
+  "/dashboard/tenant/audit": [
+    PERMISSIONS.VIEW_TENANT_AUDIT_SCHOOL,
+    PERMISSIONS.VIEW_TENANT_AUDIT_OWN,
+  ],
+  "/dashboard/tenant/viewing-as": PERMISSIONS.MANAGE_TENANT_VIEWING_AS,
+  "/dashboard/tenant/quizzes": PERMISSIONS.MANAGE_TENANT_QUIZZES,
+  "/dashboard/tenant/quizzes/new": PERMISSIONS.MANAGE_TENANT_QUIZZES,
+  "/dashboard/tenant/quizzes/:quizId/edit": PERMISSIONS.MANAGE_TENANT_QUIZZES,
+  "/dashboard/tenant/quizzes/:quizId": PERMISSIONS.MANAGE_TENANT_QUIZZES,
+};
